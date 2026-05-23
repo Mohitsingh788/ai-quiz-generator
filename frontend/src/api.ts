@@ -14,6 +14,7 @@ export interface MCQ {
 export interface GenerateResponse {
   mcqs: MCQ[];
   count: number;
+  demo_mode: boolean;
 }
 
 export async function generateMcqs(form: FormData): Promise<GenerateResponse> {

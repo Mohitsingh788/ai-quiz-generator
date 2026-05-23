@@ -41,6 +41,8 @@ ai-quiz-generator/
 
 ## Quickstart
 
+The app boots in **demo mode** out of the box — no API key required. The frontend shows a yellow banner so it's clear what you're seeing isn't a live LLM. To switch to real generation, set `ANTHROPIC_API_KEY` (instructions below).
+
 ### Backend
 
 ```powershell
@@ -48,11 +50,10 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env   # then fill in ANTHROPIC_API_KEY and JWT_SECRET
 uvicorn app.main:app --reload
 ```
 
-API will be on http://localhost:8000 and interactive docs at http://localhost:8000/docs.
+API on http://localhost:8000, interactive docs at http://localhost:8000/docs. `GET /health` returns `{"status":"ok","demo_mode":true|false}`.
 
 ### Frontend
 
@@ -62,7 +63,16 @@ npm install
 npm run dev
 ```
 
-App will be on http://localhost:5173.
+App on http://localhost:5173.
+
+### Switching to real generation
+
+```powershell
+$env:ANTHROPIC_API_KEY = "sk-ant-..."
+uvicorn app.main:app --reload
+```
+
+Or use uvicorn's `--env-file` flag against a populated `.env` based on `.env.example`. The demo-mode banner disappears once a real key is detected.
 
 ## How the generation works
 
@@ -71,17 +81,24 @@ App will be on http://localhost:5173.
 3. **Self-verification pass** — Each draft MCQ is fed back to Claude with a critic prompt that checks for factual grounding in the source, single-correct-answer guarantee, and Bloom's-taxonomy level match.
 4. **Caching** — Source chunks are sent under `cache_control: { type: "ephemeral" }` so repeat generations on the same source skip re-tokenization.
 
+## Status
+
+Frontend + backend MVP works end-to-end in demo mode as of 2026-05-23 — type a topic, pick difficulty/Bloom's, get rendered MCQs with explanations. Real-LLM path is wired (draft + self-verification with prompt caching) but not yet exercised against a paid key in this environment.
+
 ## Roadmap
 
-- [ ] Bare-bones POST /generate that returns N hardcoded MCQs
-- [ ] PDF upload + chunking
-- [ ] Real Claude call with self-verification
-- [ ] Difficulty + Bloom's controls
-- [ ] JWT auth + teacher accounts
+- [x] POST /generate accepting PDF + topic + difficulty + Bloom's level
+- [x] Two-pass LLM pipeline (draft + self-verification) with prompt caching
+- [x] PDF upload + page-tagged text extraction (PyMuPDF)
+- [x] Difficulty + Bloom's controls in the UI
+- [x] Demo mode when ANTHROPIC_API_KEY is unset (curated pool, yellow banner)
+- [x] Frontend dashboard with MCQ render + correct-answer highlight + collapsible explanation
+- [ ] Verify the real-LLM path against a live key (currently demo-mode-only verified)
+- [ ] CSV export endpoint + frontend button
+- [ ] Google Sheets export (gspread service account)
+- [ ] JWT auth + teacher accounts (currently auth stub returns an anonymous dev user)
 - [ ] Question versioning and edit history
-- [ ] Google Sheets export
-- [ ] CSV export
-- [ ] Frontend dashboard
+- [ ] Deployed demo URL
 
 ## License
 

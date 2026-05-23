@@ -11,9 +11,16 @@ import os
 from anthropic import AsyncAnthropic
 
 from .models import MCQ, Difficulty, BloomLevel
+from .demo_mcqs import demo_mcqs
 
-_client = AsyncAnthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
+_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
 _MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-6")
+
+# Treat empty key, the .env.example placeholder, or anything that doesn't look
+# like a real key as "no key" so the project demos end-to-end without one.
+DEMO_MODE = not _API_KEY or _API_KEY.startswith("sk-ant-...") or len(_API_KEY) < 20
+
+_client = AsyncAnthropic(api_key=_API_KEY) if not DEMO_MODE else None
 
 DRAFT_SYSTEM = """You are an expert assessment writer. Generate multiple-choice questions grounded strictly in the supplied source text.
 
@@ -44,6 +51,8 @@ async def generate_mcqs(
     bloom_level: BloomLevel,
 ) -> list[MCQ]:
     """Draft + verify pipeline. Returns only MCQs that survived verification."""
+    if DEMO_MODE:
+        return demo_mcqs(count, difficulty, bloom_level)
     draft = await _draft_pass(source_text, count, difficulty, bloom_level)
     verified = await _verify_pass(source_text, draft)
     return verified

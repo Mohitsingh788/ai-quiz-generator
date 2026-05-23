@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import Literal
 
 from .models import GenerateRequest, GenerateResponse, MCQ
-from .llm import generate_mcqs
+from .llm import generate_mcqs, DEMO_MODE
 from .pdf_parser import extract_text
 from .auth import require_user
 
@@ -19,8 +19,8 @@ app.add_middleware(
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health() -> dict[str, object]:
+    return {"status": "ok", "demo_mode": DEMO_MODE}
 
 
 @app.post("/generate", response_model=GenerateResponse)
@@ -47,4 +47,4 @@ async def generate(
         difficulty=difficulty,
         bloom_level=bloom_level,
     )
-    return GenerateResponse(mcqs=mcqs, count=len(mcqs))
+    return GenerateResponse(mcqs=mcqs, count=len(mcqs), demo_mode=DEMO_MODE)

@@ -26,6 +26,7 @@ class GenerateRequest(BaseModel):
 class GenerateResponse(BaseModel):
     mcqs: list[MCQ]
     count: int
+    demo_mode: bool = False
 
 
 class User(BaseModel):

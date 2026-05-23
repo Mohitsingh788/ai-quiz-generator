@@ -98,6 +98,11 @@ export default function App() {
 
       {mutation.data && (
         <section className="space-y-4">
+          {mutation.data.demo_mode && (
+            <div className="rounded border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
+              <strong>Demo mode.</strong> These MCQs are from a curated pool, not a live LLM. Set <code className="rounded bg-yellow-100 px-1">ANTHROPIC_API_KEY</code> in <code>backend/.env</code> and restart the server to generate real questions grounded in your uploaded source.
+            </div>
+          )}
           <h2 className="text-xl font-semibold text-slate-800">Generated {mutation.data.count} questions</h2>
           {mutation.data.mcqs.map((m, i) => (
             <McqCard key={i} mcq={m} index={i} />
